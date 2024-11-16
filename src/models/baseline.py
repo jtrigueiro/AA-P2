@@ -1,52 +1,56 @@
 import os
 import sys
 import numpy as np
-from sklearn.metrics import mean_squared_error
-from sklearn.model_selection import train_test_split, cross_val_score
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LinearRegression
-
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import mean_squared_error
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
-from data_preprocessing import create_x_y
-from utils.error_metric import error_metric
+from data_preprocessing import create_uncensored_x_y
 
-X, y, c = create_x_y()
+X, y = create_uncensored_x_y()
 
-def train_test_val():
-    X_train_val, X_test, y_train_val, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+def baseline_model():
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
     
-    X_train, X_val, y_train, y_val = train_test_split(X_train_val, y_train_val, test_size=0.25, random_state=42)
+    baseline = make_pipeline(StandardScaler(), LinearRegression())
     
-    model = LinearRegression()
-    model.fit(X_train, y_train)
+    baseline.fit(X_train, y_train)
     
-    # Predictions
-    y_val_pred = model.predict(X_val)
-    y_test_pred = model.predict(X_test)
+    y_train_pred = baseline.predict(X_train)
+    y_test_pred = baseline.predict(X_test)
     
-    # RMSE
-    val_rmse = np.sqrt(mean_squared_error(y_val, y_val_pred))
-    test_rmse = np.sqrt(mean_squared_error(y_test, y_test_pred))
-    crmse = error_metric(y, y_test_pred, c)
+    # MSE
+    train_mse = mean_squared_error(y_train, y_train_pred)
+    test_mse = mean_squared_error(y_test, y_test_pred)
     
-    print(f"Validation RMSE: {val_rmse:.4f}")
-    # print(f"Test RMSE: {test_rmse:.4f}")
-    print(f"cMSE: {crmse:.4f}")
+    # y vs y_hat 
+    plt.figure(figsize=(8, 6))
+    plt.scatter(y_test, y_test_pred, label='Test Data')
+    plt.plot([y_test.min(), y_test.max()], [y_test.min(), y_test.max()], color='red')
+    plt.xlabel('True Survival Time (y)')
+    plt.ylabel('Predicted Survival Time (y_hat)')
+    plt.title('True vs Predicted Survival Time (Test Data)')
+    plt.show()
+    
+    # (R)MSEs
+    #print(f"Training MSE: {train_mse:.4f}")
+    print(f"Training RMSE: {np.sqrt(train_mse):.4f}")
+    #print(f"Test MSE: {test_mse:.4f}")
+    print(f"Test RMSE: {np.sqrt(test_mse):.4f}")
 
 
-def cross_val():
-    # Train/test split
+def get_baseline_model():
     X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
 
-    # Cross-validation
-    model = LinearRegression()
-    cv_scores = cross_val_score(model, X_train, y_train, cv=5, scoring="neg_mean_squared_error")
-    cv_rmse = np.sqrt(np.mean(-cv_scores))
-    print(f"Cross-validation RMSE: {cv_rmse:.4f}")
+    baseline = make_pipeline(StandardScaler(), LinearRegression())
+
+    baseline.fit(X_train, y_train)
+
+    return baseline
 
 
-
-
-if __name__ == "__main__":
-    train_test_val()
-    cross_val()
+baseline_model()
