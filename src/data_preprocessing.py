@@ -1,8 +1,9 @@
 import pandas as pd
+from sklearn.model_selection import train_test_split
 
 
 def create_uncensored_x_y():
-    train_data = pd.read_csv("./data/X_train_raw.csv")
+    train_data = pd.read_csv("./data/train_data.csv")
     filtered_data = train_data.dropna(subset=["SurvivalTime"]).loc[train_data["Censored"] == 0]
 
     filtered_data = filtered_data.dropna(axis=1)
@@ -14,5 +15,6 @@ def create_uncensored_x_y():
 
     return X, y
 
-
+def split_data(X, y, test_size):
+    return train_test_split(X, y, test_size=test_size)
 

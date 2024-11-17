@@ -4,11 +4,9 @@ import numpy as np
 from sklearn.metrics import mean_squared_error
 from sklearn.model_selection import train_test_split, cross_val_score
 from sklearn.linear_model import LinearRegression
-
-
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 from data_preprocessing import create_uncensored_x_y
-from utils.error_metric import error_metric
+from utils.model_stats import error_metric
 
 X, y = create_uncensored_x_y()
 
