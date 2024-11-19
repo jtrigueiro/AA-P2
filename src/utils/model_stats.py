@@ -19,12 +19,5 @@ def cross_val_rmse(model, X, y, cv=5):
     cv_rmse = np.sqrt(np.mean(-cv_scores))
     print(f"Cross-validation RMSE: {cv_rmse:.4f}")
 
-def yyhat_plot(y_test, y_test_pred):
-    plt.figure(figsize=(8, 6))
-    plt.scatter(y_test, y_test_pred, label='Test Data')
-    plt.plot([y_test.min(), y_test.max()], [y_test.min(), y_test.max()], color='red')
-    plt.xlabel('True Survival Time (y)')
-    plt.ylabel('Predicted Survival Time (y_hat)')
-    plt.title('True vs Predicted Survival Time (Test Data)')
-    plt.show()
+
     
