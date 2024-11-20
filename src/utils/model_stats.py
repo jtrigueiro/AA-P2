@@ -1,7 +1,7 @@
 from matplotlib import pyplot as plt
 import numpy as np
 from sklearn.metrics import mean_squared_error
-from sklearn.model_selection import cross_val_score
+from sklearn.model_selection import KFold, cross_val_score
 
 # censored Mean Squared Error (cMSE)
 def cmse(y, y_hat, c):
