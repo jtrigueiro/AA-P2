@@ -27,7 +27,7 @@ def knn_model_imputation():
 
     model = Pipeline([
         ("scaler", StandardScaler()),
-        ("model", KNeighborsRegressor(n_neighbors=26, weights='uniform', algorithm='auto', leaf_size=1, p=4, metric='minkowski'))
+        ("model", KNeighborsRegressor(n_neighbors=25, weights='uniform', algorithm='auto', leaf_size=1, p=4, metric='minkowski'))
     ])
     model.fit(X_train, y_train)
 
