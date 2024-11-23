@@ -19,5 +19,8 @@ def cross_val_rmse(model, X, y, cv=5):
     cv_rmse = np.sqrt(np.mean(-cv_scores))
     print(f"Cross-validation RMSE: {cv_rmse:.4f}")
 
-
+def modded_cmse(y, y_hat, c):
+    err = y - y_hat
+    censored_err = (1 - c) * (err**2) + c * (np.maximum(0, err)**2)
+    return np.mean(censored_err)
     
