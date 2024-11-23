@@ -20,7 +20,7 @@ c = c[valid_indices]
 
 def hist_gradient_boosting():
 
-    X_train, X_test, y_train, y_test, c_train, c_test = train_test_split(X, y, c, test_size=0.2, random_state=42)
+    X_train, X_test, y_train, y_test, c_train, c_test = train_test_split(X, y, c, test_size=0.2)
 
     model = Pipeline([
         ("scaler", StandardScaler()),
