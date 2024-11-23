@@ -18,7 +18,7 @@ X = X[valid_indices]
 y = y[valid_indices]
 c = c[valid_indices]
 
-def knn_model_imputation():
+def hist_gradient_boosting():
 
     X_train, X_test, y_train, y_test, c_train, c_test = train_test_split(X, y, c, test_size=0.2, random_state=42)
 
@@ -62,4 +62,4 @@ def find_best_params(X, y):
 
 #find_best_params(X, y)
 
-knn_model_imputation()
+hist_gradient_boosting()
