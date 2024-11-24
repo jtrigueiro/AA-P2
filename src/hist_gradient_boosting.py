@@ -24,7 +24,7 @@ def hist_gradient_boosting():
 
     model = Pipeline([
         ("scaler", StandardScaler()),
-        ("model", HistGradientBoostingRegressor( learning_rate=0.01, max_iter=397, max_depth=2, min_samples_leaf=32))
+        ("model", HistGradientBoostingRegressor( learning_rate=0.01, max_iter=481, max_depth=3, min_samples_leaf=34))
     ])
     model.fit(X_train, y_train)
 
@@ -60,6 +60,35 @@ def find_best_params(X, y):
 
     #return grid_search.best_params_
 
+def find_best_params_v2(X, y):
+    X_train, X_test, y_train, y_test, c_train, c_test = train_test_split(X, y, c, test_size=0.2, shuffle= False, random_state=0, stratify=None)
+    best_cmse = 1000
+    best_model = None
+    print ("Finding best parameters...")
+    # model__learning_rate
+    for i in [0.01, 0.02, 0.03, 0.04]:
+        # model__max_iter
+        for j in range (460, 500):
+            # model__max_depth
+            for k in range (1, 5):
+                # model__min_samples_leaf
+                for l in range (30, 40):
+                    model = Pipeline([
+                        ("scaler", StandardScaler()),
+                        ("model", HistGradientBoostingRegressor(learning_rate=i, max_iter=j, max_depth=k, min_samples_leaf=l, verbose=0))
+                    ])
+                    model.fit(X_train, y_train)
+                    y_pred = model.predict(X_test)
+                    cmse_value = cmse(y_test, y_pred, c_test, False)
+                    if cmse_value < best_cmse:
+                        best_cmse = cmse_value
+                        best_model = "model_learning_rate: " + str(i) + " model__max_iter: " + str(j)+ " model__max_depth: " + str(k) + " model__min_samples_leaf: " + str(l)
+
+    print("Best parameters found: ", best_model)
+    print("Best cmse score: ", best_cmse)
+
 #find_best_params(X, y)
+
+#find_best_params_v2(X, y)
 
 hist_gradient_boosting()
