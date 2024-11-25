@@ -134,9 +134,9 @@ def get_best_polynomial_non_polynomial_model():
 
     # Evaluate Models
     results = []
-    results.append(evaluate_model("Baseline (Linear Regression)", baseline_pipeline, X, y))
-    results.append(evaluate_model(f"Polynomial Regression", polynomial_model, X, y))
-    results.append(evaluate_model(f"k-NN", knn_model, X, y))
+    results.append(evaluate_model("Baseline (Linear Regression)", baseline_pipeline, X_test, y_test))
+    results.append(evaluate_model(f"Polynomial Regression", polynomial_model, X_test, y_test))
+    results.append(evaluate_model(f"k-NN", knn_model, X_test, y_test))
     
     # Convert to DataFrame for a cleaner display
     results_df = pd.DataFrame(results)
