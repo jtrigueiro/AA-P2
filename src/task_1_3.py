@@ -27,7 +27,31 @@ def task_1_3_create_x_y():
 X, X_test, y, y_test, c, c_test = task_1_3_create_x_y()
 
 
-def gradient_cmse(omega):
+def gradient_cmse_lasso(omega):
+    def residual(Xi, yi, o):
+        return (yi - o[0] - np.sum([Xi.iloc[j] * o[j + 1] for j in range(len(Xi))])).item()
+
+    def gradient_max(res, o_idx, x_row):
+        if o_idx == 0:
+            return -1 if res > 0 else 0
+        return -1 * x_row.iloc[o_idx - 1] if res > 0 else 0
+
+    g = np.array([0 for _ in range(len(omega))])
+    for o_idx in range(len(omega)):
+        for row_idx, x_row in enumerate(X.iloc):
+            res = residual(x_row, y.iloc[row_idx], omega)
+            if c.iloc[row_idx].item() == 0:
+                g[o_idx] += -2 * (1 if o_idx == 0 else x_row.iloc[o_idx - 1]) * res
+            elif c.iloc[row_idx].item() == 1:
+                g[o_idx] += 2 * np.max([0.0, res]) * gradient_max(res, o_idx, x_row)
+
+        g[o_idx] /= len(X)
+        g[o_idx] += lmbd * (-1 if omega[o_idx] < 0 else 1)
+
+    return g
+
+
+def gradient_cmse_ridge(omega):
     def residual(Xi, yi, o):
         return (yi - o[0] - np.sum([Xi.iloc[j] * o[j + 1] for j in range(len(Xi))])).item()
 
@@ -63,7 +87,7 @@ def grad_descent():
     omega = np.array([1 for _ in range(len(X.iloc[0]) + 1)])
 
     for i in range(n_iter):
-        omega = omega - grad_weight(i) * gradient_cmse(omega)
+        omega = omega - grad_weight(i) * gradient_cmse_lasso(omega)  # * gradient_cmse_ridge(omega)
 
     print(f"Final Omega: {omega}")
 
@@ -87,7 +111,7 @@ def generate_submission(omega):
     for _, x_row in enumerate(X_sub.iloc):
         Y_pred.loc[len(Y_pred)] = (omega[0] + np.sum([x_row.iloc[j] * omega[j + 1] for j in range(len(x_row))]),)
 
-    submission_name = "./data/cMSE-baseline-submission-01.csv"
+    submission_name = "./data/cMSE-baseline-submission-02.csv"
     Y_pred.to_csv(submission_name, header=True, index_label="id")
 
 
