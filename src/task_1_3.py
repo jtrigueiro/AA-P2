@@ -97,14 +97,14 @@ def grad_descent():
         Y_pred.loc[len(Y_pred)] = (omega[0] + np.sum([x_row.iloc[j] * omega[j + 1] for j in range(len(x_row))]),)
 
     print(
-        f"Test cMSE: {error_metric(y_test["SurvivalTime"].to_numpy(), Y_pred["SurvivalTime"].to_numpy(), c_test["Censored"].to_numpy())}"
+        f"Test cMSE: {error_metric(y_test['SurvivalTime'].to_numpy(), Y_pred['SurvivalTime'].to_numpy(), c_test['Censored'].to_numpy())}"
     )
 
     return omega
 
 
 def generate_submission(omega):
-    X_sub = pd.read_csv("./data/submission_data.csv").drop(
+    X_sub = pd.read_csv("./data/test_data.csv").drop(
         columns=["id", "GeneticRisk", "ComorbidityIndex", "TreatmentResponse"]
     )
     Y_pred = pd.DataFrame(columns=["0"])
