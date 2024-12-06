@@ -1,7 +1,13 @@
 from matplotlib import pyplot as plt
+import numpy as np
 import pandas as pd
 import missingno as msno
 import seaborn as sns
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error
+from sklearn.model_selection import cross_val_score
+
+from utils.data_preprocessing import create_non_null_uncensored_x_y_c
 
 
 def visualize_data():
@@ -49,5 +55,38 @@ def pairplot_analysis(filtered_data):
     plt.show()
 
 
-visualize_data()
-pairplot_analysis(_unlabeled_data())
+def split_vs_cross():
+    def train_test_val():
+        X_train, y_train, _ = create_non_null_uncensored_x_y_c("train_split.csv")
+        X_val, y_val, _ = create_non_null_uncensored_x_y_c("val_split.csv")
+
+        model = LinearRegression()
+        model.fit(X_train, y_train)
+
+        # Predictions
+        y_val_pred = model.predict(X_val)
+
+        # RMSE
+        val_rmse = np.sqrt(mean_squared_error(y_val, y_val_pred))
+
+        print(f"Validation RMSE: {val_rmse:.4f}")
+
+    def cross_val():
+        X_train, y_train, _ = create_non_null_uncensored_x_y_c("train_split.csv")
+
+        # Cross-validation
+        model = LinearRegression()
+        cv_scores = cross_val_score(model, X_train, y_train, cv=5, scoring="neg_mean_squared_error")
+        cv_rmse = np.sqrt(np.mean(-cv_scores))
+        print(f"Cross-validation RMSE: {cv_rmse:.4f}")
+
+    train_test_val()
+    cross_val()
+
+
+# visualize_data()
+
+# ud = _unlabeled_data()
+# pairplot_analysis(ud)
+
+# split_vs_cross()

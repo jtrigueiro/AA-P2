@@ -1,9 +1,13 @@
+from matplotlib import pyplot as plt
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
 
 def generate_stratified_split():
+    closeness = 0.01
+    val_size = 0.2
+    test_size = 0.1
     train_data = pd.read_csv("./data/train_data.csv")
 
     y = train_data["SurvivalTime"]
@@ -12,19 +16,53 @@ def generate_stratified_split():
     X = X.drop(columns=["Unnamed: 0"])
 
     while True:
-        X_train, X_test, y_train, y_test, c_train, c_test = train_test_split(X, y, c, test_size=0.2)
-        if abs(np.mean(y_train) - np.mean(y_test)) < 0.0001:
-            print(f"Found: y_train mean: {np.mean(y_train)}, y_test mean: {np.mean(y_test)}")
+        X_train, X_test, y_train, y_test, c_train, c_test = train_test_split(X, y, c, test_size=test_size)
+        X_train, X_val, y_train, y_val, c_train, c_val = train_test_split(
+            X_train, y_train, c_train, test_size=val_size / (1 - test_size)
+        )
+
+        if abs(np.mean(y_train) - np.mean(y_test)) < closeness and abs(np.mean(y_train) - np.mean(y_val)) < closeness:
+            print(
+                f"Found: y_train mean: {np.mean(y_train)}, y_test mean: {np.mean(y_test)}, y_val mean: {np.mean(y_val)}"
+            )
             break
 
     # Merge data
     train_split = pd.concat([X_train, y_train, c_train], axis=1)
     test_split = pd.concat([X_test, y_test, c_test], axis=1)
+    val_split = pd.concat([X_val, y_val, c_val], axis=1)
 
     # Save the splits to CSV
     print("Writing to csv...")
     train_split.to_csv("./data/train_split.csv", index=False)
     test_split.to_csv("./data/test_split.csv", index=False)
+    val_split.to_csv("./data/val_split.csv", index=False)
+
+
+def create_x_y_c(csv_file):
+    data = pd.read_csv(f"./data/{csv_file}")
+
+    y = data["SurvivalTime"]
+    c = data["Censored"]
+    X = data.drop(columns=["SurvivalTime", "Censored"])
+
+    return X, y, c
+
+
+def create_non_null_uncensored_x_y_c(csv_file):
+    data = pd.read_csv(f"./data/{csv_file}")
+
+    # Drop columns with missing values
+    filtered_data = data.drop(columns=["GeneticRisk", "ComorbidityIndex", "TreatmentResponse"])
+
+    # Drop rows with missing SurvivalTime or censored
+    filtered_data = filtered_data.dropna(subset=["SurvivalTime"]).loc[filtered_data["Censored"] == 0]
+
+    y = filtered_data["SurvivalTime"]
+    c = filtered_data["Censored"]
+    X = filtered_data.drop(columns=["SurvivalTime", "Censored"])
+
+    return X, y, c
 
 
 def create_base_x_y():
