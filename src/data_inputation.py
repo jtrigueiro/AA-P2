@@ -10,12 +10,12 @@ from sklearn.pipeline import Pipeline
 from sklearn.metrics import mean_squared_error
 import matplotlib.pyplot as plt
 
-from data_preprocessing import create_base_x_y
+from utils.data_preprocessing import create_base_x_y
 
 
 def cmse(y, y_hat, c):
     err = y - y_hat
-    censored_err = (1 - c) * (err**2) + c * (np.maximum(0, err)**2)
+    censored_err = (1 - c) * (err**2) + c * (np.maximum(0, err) ** 2)
     return np.mean(censored_err)
 
 
@@ -40,19 +40,15 @@ def impute_and_evaluate(X, y, c, imputer, strategy_name, degree=1):
         X_imputed, y, c, test_size=0.2, random_state=42
     )
 
-    pipeline = Pipeline([
-        ("scaler", StandardScaler()),
-        ("poly", PolynomialFeatures(degree=degree)),
-        ("model", LinearRegression())
-    ])
+    pipeline = Pipeline(
+        [("scaler", StandardScaler()), ("poly", PolynomialFeatures(degree=degree)), ("model", LinearRegression())]
+    )
     pipeline.fit(X_train, y_train)
 
     y_pred = pipeline.predict(X_test)
     test_rmse = np.sqrt(mean_squared_error(y_test, y_pred))
 
-    val_rmse = np.sqrt(-cross_val_score(
-        pipeline, X_train, y_train, scoring="neg_mean_squared_error", cv=5
-    ).mean())
+    val_rmse = np.sqrt(-cross_val_score(pipeline, X_train, y_train, scoring="neg_mean_squared_error", cv=5).mean())
 
     c_mse = cmse(y_test, y_pred, c_test)
 
@@ -69,12 +65,7 @@ def impute_and_evaluate(X, y, c, imputer, strategy_name, degree=1):
     plt.title(f"Actual vs Predicted ({strategy_name})")
     plt.show()
 
-    return {
-        "Strategy": strategy_name,
-        "Test RMSE": test_rmse,
-        "Validation RMSE": val_rmse,
-        "cMSE": c_mse
-    }
+    return {"Strategy": strategy_name, "Test RMSE": test_rmse, "Validation RMSE": val_rmse, "cMSE": c_mse}
 
 
 X, y, c = create_base_x_y()
@@ -88,7 +79,7 @@ strategies = {
     "Mean Imputation": SimpleImputer(strategy="mean"),
     "Constant Imputation (0)": SimpleImputer(strategy="constant", fill_value=0),
     "KNN Imputation (k=25)": KNNImputer(n_neighbors=25),
-    "Iterative Imputation": IterativeImputer()
+    "Iterative Imputation": IterativeImputer(),
 }
 
 results = []

@@ -17,7 +17,7 @@ from sklearn.manifold import Isomap
 from sklearn.pipeline import make_pipeline
 from sklearn.linear_model import LinearRegression
 
-from data_preprocessing import create_imputed_x_y, create_labeled_unlabled_x_y
+from utils.data_preprocessing import create_imputed_x_y, create_labeled_unlabled_x_y
 from data_visualization import yyhat_plot
 from utils.model_stats import cross_val_cmse, cross_val_rmse
 

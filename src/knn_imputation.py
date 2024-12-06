@@ -9,7 +9,7 @@ from data_visualization import yyhat_plot
 from utils.model_stats import cmse, cross_val_rmse, rmse
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
-from data_preprocessing import create_base_x_y
+from utils.data_preprocessing import create_base_x_y
 
 X, y, c = create_base_x_y()
 
@@ -18,6 +18,7 @@ X = X[valid_indices]
 y = y[valid_indices]
 c = c[valid_indices]
 
+
 def knn_model_imputation():
     X_imputed = KNNImputer(n_neighbors=25).fit_transform(X)
 
@@ -25,10 +26,17 @@ def knn_model_imputation():
         X_imputed, y, c, test_size=0.2, random_state=42
     )
 
-    model = Pipeline([
-        ("scaler", StandardScaler()),
-        ("model", KNeighborsRegressor(n_neighbors=25, weights='uniform', algorithm='auto', leaf_size=1, p=4, metric='minkowski'))
-    ])
+    model = Pipeline(
+        [
+            ("scaler", StandardScaler()),
+            (
+                "model",
+                KNeighborsRegressor(
+                    n_neighbors=25, weights="uniform", algorithm="auto", leaf_size=1, p=4, metric="minkowski"
+                ),
+            ),
+        ]
+    )
     model.fit(X_train, y_train)
 
     y_pred = model.predict(X_test)
@@ -41,6 +49,5 @@ def knn_model_imputation():
     # Generate yy_hat plot (true values vs predicted values)
     yyhat_plot(y_test, y_pred)
 
-    
 
 knn_model_imputation()

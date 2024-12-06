@@ -7,20 +7,20 @@ from sklearn.model_selection import train_test_split, cross_val_predict
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import PolynomialFeatures, StandardScaler
 
-from data_preprocessing import create_base_x_y
+from utils.data_preprocessing import create_base_x_y
 
 
 def cmse(y, y_hat, c):
     """
     Compute censored mean squared error (cMSE).
-    
+
     Parameters:
     - y: True target values.
     - y_hat: Predicted target values.
     - c: Censorship indicator array (1 if censored, 0 otherwise).
     """
     err = y - y_hat
-    censored_err = (1 - c) * (err**2) + c * (np.maximum(0, err)**2)
+    censored_err = (1 - c) * (err**2) + c * (np.maximum(0, err) ** 2)
     return np.mean(censored_err)
 
 
@@ -52,11 +52,9 @@ def test_knn_imputation(X, y, c, k_values, degree=1):
         )
 
         # Create pipeline
-        pipeline = Pipeline([
-            ("scaler", StandardScaler()),
-            ("poly", PolynomialFeatures(degree=degree)),
-            ("model", LinearRegression())
-        ])
+        pipeline = Pipeline(
+            [("scaler", StandardScaler()), ("poly", PolynomialFeatures(degree=degree)), ("model", LinearRegression())]
+        )
 
         # Train pipeline
         pipeline.fit(X_train, y_train)

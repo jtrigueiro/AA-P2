@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
-from data_preprocessing import create_uncensored_x_y
+from utils.data_preprocessing import create_uncensored_x_y
 
 n_iter = 20
 lmbd = 0.1
