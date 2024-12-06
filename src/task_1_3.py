@@ -1,33 +1,14 @@
 import numpy as np
 import pandas as pd
-from sklearn.model_selection import train_test_split
-from utils.data_preprocessing import create_uncensored_x_y
+from sklearn.model_selection import KFold
+from utils.data_preprocessing import create_x_y_c
+from utils.model_stats import cmse
 
 n_iter = 20
-lmbd = 0.1
+lmbd = 100
 
 
-def task_1_3_create_x_y():
-    df = (
-        pd.read_csv("./data/train_data.csv")
-        .drop(columns=["GeneticRisk", "ComorbidityIndex", "TreatmentResponse"])
-        .dropna()
-    )
-
-    X = df[["Age", "Gender", "Stage", "TreatmentType"]]
-    y = df[["SurvivalTime", "Censored"]]
-
-    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2)
-    c_train = y_train[["Censored"]]
-    c_test = y_test[["Censored"]]
-
-    return X_train, X_test, y_train[["SurvivalTime"]], y_test[["SurvivalTime"]], c_train, c_test
-
-
-X, X_test, y, y_test, c, c_test = task_1_3_create_x_y()
-
-
-def gradient_cmse_lasso(omega):
+def gradient_cmse_lasso(omega, X, y, c):
     def residual(Xi, yi, o):
         return (yi - o[0] - np.sum([Xi.iloc[j] * o[j + 1] for j in range(len(Xi))])).item()
 
@@ -51,7 +32,7 @@ def gradient_cmse_lasso(omega):
     return g
 
 
-def gradient_cmse_ridge(omega):
+def gradient_cmse_ridge(omega, X, y, c):
     def residual(Xi, yi, o):
         return (yi - o[0] - np.sum([Xi.iloc[j] * o[j + 1] for j in range(len(Xi))])).item()
 
@@ -75,30 +56,44 @@ def gradient_cmse_ridge(omega):
     return g
 
 
-def grad_descent():
-    def error_metric(y, y_hat, c):
-        err = y - y_hat
-        err = (1 - c) * err**2 + c * np.maximum(0, err) ** 2
-        return np.mean(err)
+def cross_val_cmse_with_omegas(X, y, c, splits=5, verbose=True):
+    def predict(omegas, X_test):
+        Y_pred = pd.DataFrame(columns=["SurvivalTime"])
+        for _, x_row in enumerate(X_test.iloc):
+            Y_pred.loc[len(Y_pred)] = (omegas[0] + np.sum([x_row.iloc[j] * omegas[j + 1] for j in range(len(x_row))]),)
+        return Y_pred.to_numpy().flatten()
 
+    kf = KFold(n_splits=splits, shuffle=True)
+    losses = []
+
+    for train_index, test_index in kf.split(X):
+        # Split data
+        X_train, X_test = X.iloc[train_index], X.iloc[test_index]
+        y_train, y_test = y.iloc[train_index], y.iloc[test_index]
+        c_train, c_test = c.iloc[train_index], c.iloc[test_index]
+
+        # Fit
+        omegas = fit(X_train, y_train, c_train)
+
+        # Predict
+        y_pred = predict(omegas, X_test)
+
+        # Calculate custom loss
+        loss = cmse(y_test.to_numpy().flatten(), y_pred, c_test, verbose=False)
+        losses.append(loss)
+
+    loss = np.mean(losses)
+    return loss
+
+
+def fit(X, y, c):
     def grad_weight(i):
         return 0.001 / (i + 1)
 
     omega = np.array([1 for _ in range(len(X.iloc[0]) + 1)])
 
     for i in range(n_iter):
-        omega = omega - grad_weight(i) * gradient_cmse_lasso(omega)  # * gradient_cmse_ridge(omega)
-
-    print(f"Final Omega: {omega}")
-
-    # Final test Results
-    Y_pred = pd.DataFrame(columns=["SurvivalTime"])
-    for _, x_row in enumerate(X_test.iloc):
-        Y_pred.loc[len(Y_pred)] = (omega[0] + np.sum([x_row.iloc[j] * omega[j + 1] for j in range(len(x_row))]),)
-
-    print(
-        f"Test cMSE: {error_metric(y_test['SurvivalTime'].to_numpy(), Y_pred['SurvivalTime'].to_numpy(), c_test['Censored'].to_numpy())}"
-    )
+        omega = omega - grad_weight(i) * gradient_cmse_ridge(omega, X, y, c)  # * gradient_cmse_ridge(omega)
 
     return omega
 
@@ -111,9 +106,12 @@ def generate_submission(omega):
     for _, x_row in enumerate(X_sub.iloc):
         Y_pred.loc[len(Y_pred)] = (omega[0] + np.sum([x_row.iloc[j] * omega[j + 1] for j in range(len(x_row))]),)
 
-    submission_name = "./data/cMSE-baseline-submission-02.csv"
+    submission_name = "./data/cMSE-baseline-submission-11.csv"
     Y_pred.to_csv(submission_name, header=True, index_label="id")
 
 
-omega = grad_descent()
+X, y, c = create_x_y_c("train_split.csv", filter_missing=True)
+omega = fit(X, y, c)
+print(f"Final Omega: {omega}")
+print(f"Test cMSE: {cross_val_cmse_with_omegas(X, y, c, splits=10)}")
 generate_submission(omega)

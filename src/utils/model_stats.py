@@ -1,6 +1,6 @@
 from matplotlib import pyplot as plt
 import numpy as np
-from sklearn.metrics import make_scorer, mean_squared_error
+from sklearn.metrics import mean_squared_error
 from sklearn.model_selection import KFold, cross_val_score
 
 
@@ -30,7 +30,7 @@ def cross_val_rmse(model, X, y, cv=5, verbose=True):
 
 
 def cross_val_cmse(model, X, y, c, splits=5, verbose=True):
-    kf = KFold(n_splits=5, shuffle=True)
+    kf = KFold(n_splits=splits, shuffle=True)
     losses = []
 
     for train_index, test_index in kf.split(X):
