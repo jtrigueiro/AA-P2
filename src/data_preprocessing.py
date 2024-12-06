@@ -1,5 +1,30 @@
+import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
+
+
+def generate_stratified_split():
+    train_data = pd.read_csv("./data/train_data.csv")
+
+    y = train_data["SurvivalTime"]
+    c = train_data["Censored"]
+    X = train_data.drop(columns=["SurvivalTime", "Censored"])
+    X = X.drop(columns=["Unnamed: 0"])
+
+    while True:
+        X_train, X_test, y_train, y_test, c_train, c_test = train_test_split(X, y, c, test_size=0.2)
+        if abs(np.mean(y_train) - np.mean(y_test)) < 0.0001:
+            print(f"Found: y_train mean: {np.mean(y_train)}, y_test mean: {np.mean(y_test)}")
+            break
+
+    # Merge data
+    train_split = pd.concat([X_train, y_train, c_train], axis=1)
+    test_split = pd.concat([X_test, y_test, c_test], axis=1)
+
+    # Save the splits to CSV
+    print("Writing to csv...")
+    train_split.to_csv("./data/train_split.csv", index=False)
+    test_split.to_csv("./data/test_split.csv", index=False)
 
 
 def create_base_x_y():
