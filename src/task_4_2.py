@@ -20,7 +20,7 @@ from sklearn.linear_model import LinearRegression
 
 from utils.data_preprocessing import create_imputed_x_y, create_labeled_unlabled_x_y
 from data_visualization import yyhat_plot
-from submission_generation import generate_submission
+from utils.submission_generation import generate_submission
 from utils.model_stats import cross_val_cmse
 
 

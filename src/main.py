@@ -5,7 +5,7 @@ import pandas as pd
 import missingno as msno
 
 from poli_non_poli import get_best_polynomial_non_polynomial_model
-from submission_generation import generate_submission
+from utils.submission_generation import generate_submission
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 from utils.data_preprocessing import create_uncensored_x_y

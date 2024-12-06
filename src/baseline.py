@@ -5,7 +5,7 @@ from sklearn.multioutput import MultiOutputRegressor
 from sklearn.pipeline import Pipeline, make_pipeline
 from sklearn.preprocessing import PolynomialFeatures, StandardScaler
 from data_visualization import yyhat_plot
-from submission_generation import generate_submission
+from utils.submission_generation import generate_submission
 from utils.model_stats import cross_val_rmse, rmse
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))

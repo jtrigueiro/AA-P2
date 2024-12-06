@@ -7,7 +7,7 @@ from sklearn.neighbors import KNeighborsRegressor
 from sklearn.model_selection import KFold, cross_val_score, train_test_split
 import numpy as np
 from utils.data_preprocessing import create_uncensored_x_y
-from submission_generation import generate_submission
+from utils.submission_generation import generate_submission
 
 X, y = create_uncensored_x_y()
 
