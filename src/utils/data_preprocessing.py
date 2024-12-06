@@ -39,28 +39,24 @@ def generate_stratified_split():
     val_split.to_csv("./data/val_split.csv", index=False)
 
 
-def create_x_y_c(csv_file):
+def create_x_y_c(csv_file, filter=False):
+    """
+    Parameters:
+    csv_file: file.csv string
+    filter: remove nulls and only keep uncensored data
+    """
     data = pd.read_csv(f"./data/{csv_file}")
+
+    if filter:
+        # Drop columns with missing values
+        data = data.drop(columns=["GeneticRisk", "ComorbidityIndex", "TreatmentResponse"])
+
+        # Drop rows with missing SurvivalTime or censored
+        data = data.dropna(subset=["SurvivalTime"]).loc[data["Censored"] == 0]
 
     y = data["SurvivalTime"]
     c = data["Censored"]
     X = data.drop(columns=["SurvivalTime", "Censored"])
-
-    return X, y, c
-
-
-def create_non_null_uncensored_x_y_c(csv_file):
-    data = pd.read_csv(f"./data/{csv_file}")
-
-    # Drop columns with missing values
-    filtered_data = data.drop(columns=["GeneticRisk", "ComorbidityIndex", "TreatmentResponse"])
-
-    # Drop rows with missing SurvivalTime or censored
-    filtered_data = filtered_data.dropna(subset=["SurvivalTime"]).loc[filtered_data["Censored"] == 0]
-
-    y = filtered_data["SurvivalTime"]
-    c = filtered_data["Censored"]
-    X = filtered_data.drop(columns=["SurvivalTime", "Censored"])
 
     return X, y, c
 

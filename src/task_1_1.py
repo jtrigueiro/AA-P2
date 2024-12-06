@@ -7,7 +7,7 @@ from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_squared_error
 from sklearn.model_selection import cross_val_score
 
-from utils.data_preprocessing import create_non_null_uncensored_x_y_c
+from utils.data_preprocessing import create_x_y_c
 
 
 def visualize_data():
@@ -24,7 +24,6 @@ def visualize_data():
     plt.show()
 
     msno.heatmap(train_data)
-    plt.figure(figsize=(20, 10))  # Adjust width and height
     plt.show()
 
     msno.matrix(train_data)
@@ -34,31 +33,18 @@ def visualize_data():
     plt.show()
 
 
-def _unlabeled_data():
-    train_data = pd.read_csv("./data/train_data.csv").drop(columns=["Unnamed: 0"])
+def pairplot_analysis():
+    X, y, _ = create_x_y_c("train_data.csv", filter=True)
+    data = pd.concat([X, y], axis=1)
 
-    # Drop columns with missing values
-    filtered_data = train_data.drop(columns=["GeneticRisk", "ComorbidityIndex", "TreatmentResponse"])
-
-    # Drop rows with missing SurvivalTime or censored
-    filtered_data = filtered_data.dropna(subset=["SurvivalTime"]).loc[filtered_data["Censored"] == 0]
-
-    # Display the count of remaining rows and columns
-    print(f"Remaining data points: {len(filtered_data)}")
-    print(f"Remaining features: {filtered_data.shape[1] - 2}")  # Exclude SurvivalTime and Censored
-
-    return filtered_data
-
-
-def pairplot_analysis(filtered_data):
-    sns.pairplot(filtered_data, diag_kind="kde", y_vars=["SurvivalTime"])
+    sns.pairplot(data, diag_kind="kde", y_vars=["SurvivalTime"])
     plt.show()
 
 
 def split_vs_cross():
     def train_test_val():
-        X_train, y_train, _ = create_non_null_uncensored_x_y_c("train_split.csv")
-        X_val, y_val, _ = create_non_null_uncensored_x_y_c("val_split.csv")
+        X_train, y_train, _ = create_x_y_c("train_split.csv", filter=True)
+        X_val, y_val, _ = create_x_y_c("val_split.csv", filter=True)
 
         model = LinearRegression()
         model.fit(X_train, y_train)
@@ -72,7 +58,7 @@ def split_vs_cross():
         print(f"Validation RMSE: {val_rmse:.4f}")
 
     def cross_val():
-        X_train, y_train, _ = create_non_null_uncensored_x_y_c("train_split.csv")
+        X_train, y_train, _ = create_x_y_c("train_split.csv", filter=True)
 
         # Cross-validation
         model = LinearRegression()
@@ -85,8 +71,5 @@ def split_vs_cross():
 
 
 # visualize_data()
-
-# ud = _unlabeled_data()
-# pairplot_analysis(ud)
-
+# pairplot_analysis()
 # split_vs_cross()
