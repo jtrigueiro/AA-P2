@@ -1,4 +1,3 @@
-from matplotlib import pyplot as plt
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
@@ -39,7 +38,7 @@ def generate_stratified_split():
     val_split.to_csv("./data/val_split.csv", index=False)
 
 
-def create_x_y_c(csv_file, filter=False):
+def create_x_y_c(csv_file, filter_missing=False, filter_censored=False):
     """
     Parameters:
     csv_file: file.csv string
@@ -47,16 +46,28 @@ def create_x_y_c(csv_file, filter=False):
     """
     data = pd.read_csv(f"./data/{csv_file}")
 
-    if filter:
+    if "id" in data.columns:  # Special treatment to handle submission data
+        data = data.drop(columns=["id"])
+
+    if filter_missing:
         # Drop columns with missing values
         data = data.drop(columns=["GeneticRisk", "ComorbidityIndex", "TreatmentResponse"])
+        if "SurvivalTime" in data.columns:
+            data = data.dropna(subset=["SurvivalTime"])
 
+    if filter_censored:
         # Drop rows with missing SurvivalTime or censored
-        data = data.dropna(subset=["SurvivalTime"]).loc[data["Censored"] == 0]
+        data = data.loc[data["Censored"] == 0]
 
-    y = data["SurvivalTime"]
-    c = data["Censored"]
-    X = data.drop(columns=["SurvivalTime", "Censored"])
+    X = data.drop(columns=["SurvivalTime", "Censored"], errors="ignore")
+
+    y = pd.DataFrame()  # Special treatment to handle submission data
+    if "SurvivalTime" in data.columns:
+        y = data["SurvivalTime"]
+
+    c = pd.DataFrame()  # Special treatment to handle submission data
+    if "Censored" in data.columns:
+        c = data["Censored"]
 
     return X, y, c
 

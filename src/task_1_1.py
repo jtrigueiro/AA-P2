@@ -34,7 +34,8 @@ def visualize_data():
 
 
 def pairplot_analysis():
-    X, y, _ = create_x_y_c("train_data.csv", filter=True)
+    X, y, _ = create_x_y_c("train_data.csv", filter_missing=True, filter_censored=True)
+    X = X.drop(columns=["Unnamed: 0"])
     data = pd.concat([X, y], axis=1)
 
     sns.pairplot(data, diag_kind="kde", y_vars=["SurvivalTime"])
@@ -43,8 +44,8 @@ def pairplot_analysis():
 
 def split_vs_cross():
     def train_test_val():
-        X_train, y_train, _ = create_x_y_c("train_split.csv", filter=True)
-        X_val, y_val, _ = create_x_y_c("val_split.csv", filter=True)
+        X_train, y_train, _ = create_x_y_c("train_split.csv", filter_missing=True, filter_censored=True)
+        X_val, y_val, _ = create_x_y_c("val_split.csv", filter_missing=True, filter_censored=True)
 
         model = LinearRegression()
         model.fit(X_train, y_train)
@@ -58,7 +59,7 @@ def split_vs_cross():
         print(f"Validation RMSE: {val_rmse:.4f}")
 
     def cross_val():
-        X_train, y_train, _ = create_x_y_c("train_split.csv", filter=True)
+        X_train, y_train, _ = create_x_y_c("train_split.csv", filter_missing=True, filter_censored=True)
 
         # Cross-validation
         model = LinearRegression()
