@@ -1,5 +1,7 @@
-from statistics import LinearRegression
 from matplotlib import pyplot as plt
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LinearRegression
 from sklearn.neighbors import KNeighborsRegressor
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import PolynomialFeatures, StandardScaler
@@ -52,6 +54,8 @@ def find_best_params_knn():
     plt.grid(True)
     plt.show()
 
+    return scores
+
 
 def poly_model(X, y, c, degree, should_generate_submission=False):
 
@@ -96,6 +100,25 @@ def find_best_params_poly():
     plt.grid(True)
     plt.show()
 
+    return scores
+
+
+def model_evaluation_results():
+    iterations = 10
+    results = pd.DataFrame(columns=["Model", "Max Error", "Min Error", "Mean Error", "Std.Dev Error"])
+
+    X_train, y_train, c_train = create_x_y_c("train_split.csv", filter_missing=True)
+    scores_knn = [knn_model(X_train, y_train, c_train, 18) for _ in range(iterations)]  # Best 'k' from experience
+    scores_poly = [
+        poly_model(X_train, y_train, c_train, 1) for _ in range(iterations)
+    ]  # Best 'degree' from experience
+
+    results.loc[0] = ["kNN", np.max(scores_knn), np.min(scores_knn), np.mean(scores_knn), np.std(scores_knn)]
+    results.loc[1] = ["poly", np.max(scores_poly), np.min(scores_poly), np.mean(scores_poly), np.std(scores_poly)]
+
+    print("Model Evaluation Results")
+    print(results)
+
 
 # find_best_params_knn()
 
@@ -106,5 +129,7 @@ def find_best_params_poly():
 # find_best_params_poly()
 
 # X_train, y_train, c_train = create_x_y_c("train_split.csv", filter_missing=True)
-# score = poly_model(X_train, y_train, c_train, 18, should_generate_submission=True)
+# score = poly_model(X_train, y_train, c_train, 1, should_generate_submission=True)
 # print(score)
+
+# model_evaluation_results()
