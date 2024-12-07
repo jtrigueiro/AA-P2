@@ -1,5 +1,5 @@
 .DS_STORE
-/data
 /src/__pycache__
 /src/utils/__pycache__
 /catboost_info
+/other_data

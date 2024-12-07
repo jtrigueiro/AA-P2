@@ -78,29 +78,6 @@ def create_x_y_c(csv_file, filter_missing=False, filter_censored=False, filter_m
     return X, y, c
 
 
-def create_base_x_y():
-    train_data = pd.read_csv("./data/train_data.csv")
-
-    y = train_data["SurvivalTime"]
-    c = train_data["Censored"]
-    X = train_data.drop(columns=["SurvivalTime", "Censored"])
-
-    return X, y, c
-
-
-def create_uncensored_x_y():
-    train_data = pd.read_csv("./data/train_data.csv")
-    filtered_data = train_data.dropna(subset=["SurvivalTime"]).loc[train_data["Censored"] == 0]
-
-    filtered_data = filtered_data.dropna(axis=1)
-
-    y = filtered_data["SurvivalTime"]
-    c = filtered_data["Censored"]
-    X = filtered_data.drop(columns=["SurvivalTime", "Censored"])
-
-    return X, y
-
-
 def create_imputed_x_y(imputer):
     train_data = pd.read_csv("./data/train_data.csv")
 
@@ -133,7 +110,3 @@ def create_labeled_unlabled_x_y():
     c_unlabeled = c[unlabeled_mask].reset_index(drop=True)
 
     return X_labeled, y_labeled, c_labeled, X_unlabeled, y_unlabeled, c_unlabeled
-
-
-def split_data(X, y, test_size):
-    return train_test_split(X, y, test_size=test_size)

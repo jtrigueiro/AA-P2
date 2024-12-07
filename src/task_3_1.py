@@ -11,7 +11,7 @@ from sklearn.pipeline import Pipeline, make_pipeline
 from sklearn.metrics import mean_squared_error
 import matplotlib.pyplot as plt
 
-from utils.data_preprocessing import create_base_x_y, create_x_y_c
+from utils.data_preprocessing import create_x_y_c
 from utils.data_visualization import yyhat_plot
 from utils.model_stats import cmse, cross_val_cmse
 
