@@ -7,7 +7,7 @@ from sklearn.neighbors import KNeighborsRegressor
 from sklearn.preprocessing import StandardScaler, PolynomialFeatures
 from sklearn.linear_model import LinearRegression
 from sklearn.model_selection import train_test_split, cross_val_score
-from sklearn.pipeline import Pipeline
+from sklearn.pipeline import Pipeline, make_pipeline
 from sklearn.metrics import mean_squared_error
 import matplotlib.pyplot as plt
 
@@ -19,17 +19,12 @@ from utils.model_stats import cmse, cross_val_cmse
 def compare_plots():
     strategy = SimpleImputer(strategy="mean")
     models = {
-        "knn": Pipeline([("scaler", StandardScaler()), ("model", KNeighborsRegressor(n_neighbors=18))]),
-        "poly": Pipeline(
-            [
-                ("poly_features", PolynomialFeatures(degree=1)),  # Adds polynomial features up to degree 2
-                ("linear_regression", LinearRegression()),  # Linear regression model
-            ]
-        ),
+        "knn": make_pipeline(strategy, StandardScaler(), KNeighborsRegressor(n_neighbors=18)),
+        "poly": make_pipeline(strategy, StandardScaler(), PolynomialFeatures(degree=1), LinearRegression()),
     }
 
-    X_train, y_train, _ = create_x_y_c("train_split.csv", filter_missing_label=True, imputer=strategy)
-    X_test, y_test, _ = create_x_y_c("val_split.csv", filter_missing_label=True, imputer=strategy)
+    X_train, y_train, _ = create_x_y_c("train_split.csv", filter_missing_label=True)
+    X_test, y_test, _ = create_x_y_c("val_split.csv", filter_missing_label=True)
 
     for model_name, model in models.items():
         model.fit(X_train, y_train)

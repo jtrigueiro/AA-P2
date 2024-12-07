@@ -1,7 +1,10 @@
 from matplotlib import pyplot as plt
 import numpy as np
+import pandas as pd
 from sklearn.metrics import mean_squared_error
 from sklearn.model_selection import KFold, cross_val_score
+
+from utils.data_preprocessing import create_x_y_c
 
 
 # censored Mean Squared Error (cMSE)
@@ -53,6 +56,13 @@ def cross_val_cmse(model, X, y, c, splits=5, verbose=True):
     if verbose:
         print(f"Cross-validation cMSE: {loss}")
     return loss
+
+
+def metrics_table(model_name, model, X, y, c, it=10):
+    results = pd.DataFrame(columns=["Model", "Max Error", "Min Error", "Mean Error", "Std.Dev Error"])
+    scores = [cross_val_cmse(model, X, y, c, splits=10, verbose=False) for _ in range(it)]
+    results.loc[0] = [model_name, np.max(scores), np.min(scores), np.mean(scores), np.std(scores)]
+    return results
 
 
 def modded_cmse(y, y_hat, c):

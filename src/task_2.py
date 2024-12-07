@@ -61,6 +61,7 @@ def poly_model(X, y, c, degree, should_generate_submission=False):
 
     model = Pipeline(
         [
+            ("scaler", StandardScaler()),
             ("poly_features", PolynomialFeatures(degree=degree)),  # Adds polynomial features up to degree 2
             ("linear_regression", LinearRegression()),  # Linear regression model
         ]
@@ -132,4 +133,4 @@ def model_evaluation_results():
 # score = poly_model(X_train, y_train, c_train, 1, should_generate_submission=True)
 # print(score)
 
-# model_evaluation_results()
+model_evaluation_results()
