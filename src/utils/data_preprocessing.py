@@ -38,7 +38,7 @@ def generate_stratified_split():
     val_split.to_csv("./data/val_split.csv", index=False)
 
 
-def create_x_y_c(csv_file, filter_missing=False, filter_censored=False):
+def create_x_y_c(csv_file, filter_missing=False, filter_censored=False, filter_missing_label=False, imputer=None):
     """
     Parameters:
     csv_file: file.csv string
@@ -59,7 +59,13 @@ def create_x_y_c(csv_file, filter_missing=False, filter_censored=False):
         # Drop rows with missing SurvivalTime or censored
         data = data.loc[data["Censored"] == 0]
 
+    if filter_missing_label:
+        data = data.dropna(subset=["SurvivalTime"])
+
     X = data.drop(columns=["SurvivalTime", "Censored"], errors="ignore")
+
+    if imputer is not None:
+        X = imputer.fit_transform(X)
 
     y = pd.DataFrame()  # Special treatment to handle submission data
     if "SurvivalTime" in data.columns:
