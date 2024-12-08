@@ -78,33 +78,17 @@ def create_x_y_c(csv_file, filter_missing=False, filter_censored=False, filter_m
     return X, y, c
 
 
-def create_imputed_x_y(imputer):
-    train_data = pd.read_csv("./data/train_data.csv")
-
-    y = pd.DataFrame(train_data["SurvivalTime"])
-    c = pd.DataFrame(train_data["Censored"])
-    X = train_data.drop(columns=["SurvivalTime", "Censored"])
-    X = X.drop(columns=["Unnamed: 0"])
-
-    return imputer.fit_transform(X), imputer.fit_transform(y), c
-
-
-def create_labeled_unlabled_x_y():
-    train_data = pd.read_csv("./data/train_data.csv")
-
-    y = pd.DataFrame(train_data["SurvivalTime"])
-    c = pd.DataFrame(train_data["Censored"])
-    X = train_data.drop(columns=["SurvivalTime", "Censored"])
-    X = X.drop(columns=["Unnamed: 0"])
+def create_labeled_unlabled_x_y_c(csv_file):
+    X, y, c = create_x_y_c(csv_file)
 
     # Create labeled
-    labeled_mask = ~y["SurvivalTime"].isna()  # True for rows with labels
+    labeled_mask = ~y.isna()  # True for rows with labels
     X_labeled = X[labeled_mask].reset_index(drop=True)
     y_labeled = y[labeled_mask].reset_index(drop=True)
     c_labeled = c[labeled_mask].reset_index(drop=True)
 
     # Create unlabeled
-    unlabeled_mask = y["SurvivalTime"].isna()  # True for rows without labels
+    unlabeled_mask = y.isna()  # True for rows without labels
     X_unlabeled = X[unlabeled_mask].reset_index(drop=True)
     y_unlabeled = y[unlabeled_mask].reset_index(drop=True)  # This will contain all NaNs
     c_unlabeled = c[unlabeled_mask].reset_index(drop=True)
