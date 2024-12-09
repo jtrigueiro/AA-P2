@@ -1,9 +1,6 @@
 from itertools import product
-from catboost import CatBoostRegressor
 import numpy as np
 from sklearn.ensemble import RandomForestRegressor, StackingRegressor
-from lightgbm import LGBMRegressor
-from bayes_opt import BayesianOptimization
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import Ridge
 from sklearn.pipeline import make_pipeline
